@@ -90,7 +90,7 @@ footer b{color:#fff}
   <div class="t"><div class="brand">LRSK</div><h1>Catalogue grossiste</h1></div>
   <div class="date">Stock du<b id="date">…</b></div>
 </header>
-<p class="lead">Disponibilités indicatives du jour, par gamme : en boîtes pour notre stock (dispo immédiate), en pièces pour les autres gammes. Mise à jour quotidienne.</p>
+<p class="lead">Disponibilités indicatives du jour, par gamme : en boîtes (dispo immédiate) ou à la pièce selon la gamme. Mise à jour quotidienne.</p>
 <form class="gate" id="gate" autocomplete="off">
   <h2>Accès clients</h2>
   <p>Saisissez le code du jour transmis par votre interlocuteur LRSK.</p>
@@ -190,7 +190,7 @@ function lrsk(st){
   const gs = (st.gammes||[]).filter(g => !/vaporesso|flux\s*pro/i.test(g.nom)).map(g => {
     g = JSON.parse(JSON.stringify(g));
     if(g.lots){
-      g.lots.forEach(l => l.saveurs.forEach(s => s.q = rd(s.q)));
+      g.lots.forEach(l => l.saveurs.forEach(s => s.q = rd(s.q))); g.lots.forEach(l => { if(/entrep|d[ée]p[ôo]t|stock/i.test(l.nom) && !/imm[ée]diate/i.test(l.nom)) l.nom = 'À la pièce'; });
       const by = {}; g.lots.forEach(l => { const u = l.unite || 'boîtes'; by[u] = (by[u]||0) + sum(l.saveurs); });
       g.meta = Object.entries(by).map(([u,n]) => n + ' ' + u).join(' + ');
       g.total = Object.values(by).reduce((a,b)=>a+b,0);
