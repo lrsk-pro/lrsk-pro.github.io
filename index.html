@@ -90,7 +90,7 @@ footer b{color:#fff}
   <div class="t"><div class="brand">LRSK</div><h1>Catalogue grossiste</h1></div>
   <div class="date">Stock du<b id="date">…</b></div>
 </header>
-<p class="lead">Disponibilités indicatives du jour, par gamme : en boîtes (dispo immédiate) ou à la pièce selon la gamme. Mise à jour quotidienne.</p>
+<p class="lead">Disponibilités indicatives du jour, par gamme : en pièces. Mise à jour quotidienne.</p>
 <form class="gate" id="gate" autocomplete="off">
   <h2>Accès clients</h2>
   <p>Saisissez le code du jour transmis par votre interlocuteur LRSK.</p>
@@ -115,9 +115,7 @@ footer b{color:#fff}
   </section>
 </main>
 <footer>
-  <p><b>Document réservé aux professionnels. Vente à l'export uniquement, hors de France.</b><br>
-  Stock indicatif, sous réserve de disponibilité au moment de la commande. Ne pas diffuser.</p>
-  <p>Pour toute demande, contactez votre interlocuteur LRSK.</p>
+  <p><b>Document réservé aux professionnels.</b></p>
 </footer>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo agrandie"><button class="x" type="button" aria-label="Fermer">×</button><img id="lbimg" alt=""></div>
 <script>
@@ -188,7 +186,7 @@ function lrsk(st){
   const ORDER = ['jnr gorilla','maxfel','jnr stellarc','alfakher','jnr zpluse','jnr shishago','jnr cruiser','jnr aerox'];
   const rank = g => { const n = String(g.nom).toLowerCase(); const i = ORDER.findIndex(k => n.includes(k)); return i < 0 ? 99 : i; };
   const gs = (st.gammes||[]).filter(g => !/vaporesso|flux\s*pro/i.test(g.nom)).map(g => {
-    g = JSON.parse(JSON.stringify(g));
+    g = JSON.parse(JSON.stringify(g)); if(g.lots){ const fl = []; g.lots.filter(l => !/bo[îi]te/i.test(l.unite||'boîtes')).forEach(l => l.saveurs.forEach(x => fl.push(x))); delete g.lots; g.saveurs = fl; g.unite = 'pièces'; delete g.meta; g.etiquettes = (g.etiquettes||[]).filter(t => !/imm[ée]diate/i.test(t)); }
     if(g.lots){
       g.lots.forEach(l => l.saveurs.forEach(s => s.q = rd(s.q))); g.lots.forEach(l => { if(/entrep|d[ée]p[ôo]t|stock/i.test(l.nom) && !/imm[ée]diate/i.test(l.nom)) l.nom = 'À la pièce'; });
       const by = {}; g.lots.forEach(l => { const u = l.unite || 'boîtes'; by[u] = (by[u]||0) + sum(l.saveurs); });
