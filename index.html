@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<base href="https://lesaffs.github.io/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LRSK – Catalogue grossiste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobre et informatif, un état de stock professionnel, pas une publicité.
+   IDEA: le catalogue grossiste LRSK, bleu marine et orange, devenu une page qu'on consulte sur téléphone.
+   PICTURE: chaque gamme montre sa photo produit en grand sur fond noir, dans un cadre doré.
+   COLOUR and TYPE: en-tête et photos noir/or ; listes sur ivoire (#faf6ee) pour la lecture au soleil ; Poppins, 4 tailles.
+   LAYOUT: barre collante (recherche, marques, sommaire), arrivages prévus, puis cartes de gammes en grille. */
+:root{color-scheme:light dark;--bg:#011D3C;--card:#ffffff;--ink:#14202E;--mute:#56657A;--line:#DDE2E8;--gold:#FE8501;--gold-l:#FFB15C;--gold-t:#C86400;--ivory:#EEF2F7}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ivory);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.top{background:#011D3C;border-bottom:3px solid var(--gold);padding:16px max(5vw,16px);display:flex;gap:14px;align-items:center}
+.top img{height:56px;width:auto}
+.top .t{flex:1}
+.top .brand{color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.06em}
+.top h1{margin:0;font-size:clamp(22px,4vw,32px);line-height:1.1;font-weight:700;color:#fff}
+.top .date{text-align:right;color:#B9C7D8;font-size:13px}
+.top .date b{display:block;color:#fff;font-size:18px}
+.lead{padding:12px max(5vw,16px) 0;color:#CFD8E3;font-size:15px;max-width:1240px;margin:0 auto}
+.bar{position:sticky;top:0;z-index:5;background:rgba(1,29,60,.97);backdrop-filter:blur(6px);border-bottom:1px solid #0B2D55;padding:10px max(5vw,16px) 6px}
+.bar .in{max-width:1240px;margin:0 auto}
+.search{width:100%;font:inherit;font-size:16px;color:#fff;background:#0B2D55;border:1px solid #FE8501;border-radius:999px;padding:11px 18px;outline:none}
+.search:focus{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(254,133,1,.3)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chips button,.chips a{flex:none;min-height:34px;display:inline-flex;align-items:center;font:500 14px Poppins,sans-serif;color:var(--ivory);background:transparent;border:1px solid #2E4A6B;border-radius:999px;padding:5px 14px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--gold);color:#011D3C;border-color:var(--gold)}
+.chips.toc a{font-size:13px;color:#CFD8E3;border-style:dashed}
+.chips button:focus-visible,.chips a:focus-visible{outline:2px solid var(--gold-l);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px}
+h2{font-size:22px;margin:28px 0 12px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;color:#fff}
+h2 small{font-size:13px;color:#B9C7D8;font-weight:500}
+.arr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.arr article{background:var(--card);color:var(--ink);border:2px dashed var(--gold);border-radius:14px;overflow:hidden}
+.arr .ph{display:block;width:100%;background:#011D3C;border:0;padding:0;cursor:zoom-in}
+.arr .ph img{display:block;width:100%;height:190px;object-fit:contain}
+.arr .b{padding:12px 14px}
+.arr h3{margin:0 0 6px;font-size:17px}
+.arr ul{margin:8px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute);columns:2;column-gap:14px}
+.arr li{break-inside:avoid;padding:2px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);color:var(--ink);border:1px solid #0B2D55;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card .ph{background:#011D3C;border:0;padding:0;cursor:zoom-in;display:block;width:100%;border-bottom:3px solid var(--gold)}
+.card .ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
+.card .hd{padding:12px 14px 6px}
+.card h3{margin:0;font-size:18px;line-height:1.25}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:14px;color:var(--gold-t);font-weight:600}
+.tag{font-size:11px;font-weight:700;background:var(--gold);color:#011D3C;border-radius:999px;padding:2px 9px}
+.tag.route{background:#011D3C;color:var(--gold-l)}
+.list{list-style:none;margin:0;padding:2px 14px 14px}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list li:last-child{border-bottom:0}
+.q{font-weight:700;white-space:nowrap}
+.last{color:var(--gold-t);font-size:12px;font-weight:600;margin-left:6px;white-space:nowrap}
+.out{color:#9b917f}
+.out .q{font-weight:500;font-size:13px}
+.lot{margin:10px 0 2px;font-size:12px;font-weight:700;color:var(--gold-t);text-transform:uppercase;letter-spacing:.04em}
+mark{background:#f3d27a;color:inherit;border-radius:3px}
+.empty{color:#B9C7D8;padding:30px 0;text-align:center}
+footer{border-top:1px solid #0B2D55;color:#B9C7D8;font-size:13px;text-align:center;padding:22px max(5vw,16px) 34px}
+footer b{color:#fff}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:20;padding:16px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;border-radius:10px}
+.lb .x{position:absolute;top:12px;right:14px;min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--gold);background:#011D3C;color:#fff;font-size:22px;cursor:pointer}
+/* écran d'accès */
+.gate{max-width:420px;margin:40px auto;background:var(--card);color:var(--ink);border-radius:16px;border-top:4px solid var(--gold);padding:24px 20px;text-align:center}
+.gate h2{color:var(--ink);justify-content:center;margin:0 0 6px}
+.gate p{color:var(--mute);font-size:15px;margin:0 0 16px}
+.gate input{width:100%;font:600 20px Poppins,sans-serif;text-align:center;letter-spacing:.08em;text-transform:uppercase;padding:12px;border:2px solid #d8ccb3;border-radius:12px;background:#fff;color:var(--ink)}
+.gate input:focus{outline:none;border-color:var(--gold)}
+.gate button{margin-top:12px;width:100%;min-height:48px;font:700 16px Poppins,sans-serif;background:#011D3C;color:var(--gold-l);border:0;border-radius:12px;cursor:pointer}
+.gate .err{color:#a11d1d;font-size:14px;min-height:20px;margin:10px 0 0}
+@media(max-width:600px){.top .date b{font-size:15px}.top img{height:38px;width:auto}.arr ul{columns:1}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="data:image/webp;base64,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" alt="Logo LRSK">
+  <div class="t"><div class="brand">LRSK</div><h1>Catalogue grossiste</h1></div>
+  <div class="date">Stock du<b id="date">…</b></div>
+</header>
+<p class="lead">Disponibilités indicatives du jour, par gamme : en boîtes pour notre stock (dispo immédiate), en pièces pour les autres gammes. Mise à jour quotidienne.</p>
+<form class="gate" id="gate" autocomplete="off">
+  <h2>Accès clients</h2>
+  <p>Saisissez le code du jour transmis par votre interlocuteur LRSK.</p>
+  <input id="code" inputmode="text" placeholder="Code du jour" aria-label="Code du jour" required>
+  <button type="submit" id="go">Voir le stock</button>
+  <p class="err" id="err" role="alert"></p>
+</form>
+<div class="bar" id="bar" hidden><div class="in">
+  <input id="q" class="search" type="search" placeholder="Rechercher une saveur (ex. Peach, Mint, Red Punch)" aria-label="Rechercher une saveur" autocomplete="off">
+  <div class="chips" id="chips" role="group" aria-label="Filtrer par marque"></div>
+  <nav class="chips toc" id="toc" aria-label="Aller à une gamme"></nav>
+</div></div>
+<main id="main" hidden>
+  <section id="arrSec" hidden>
+    <h2>Arrivages prévus <small>photos indicatives · disponibilité non garantie</small></h2>
+    <div class="arr" id="arr"></div>
+  </section>
+  <section>
+    <h2>Gammes disponibles <small id="count"></small></h2>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>Aucune saveur ne correspond à cette recherche.</p>
+  </section>
+</main>
+<footer>
+  <p><b>Document réservé aux professionnels. Vente à l'export uniquement, hors de France.</b><br>
+  Stock indicatif, sous réserve de disponibilité au moment de la commande. Ne pas diffuser.</p>
+  <p>Pour toute demande, contactez votre interlocuteur LRSK.</p>
+</footer>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo agrandie"><button class="x" type="button" aria-label="Fermer">×</button><img id="lbimg" alt=""></div>
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const NEW = ['NOUVEL ARRIVAGE', 'RETOUR EN STOCK'];
+let D = {gammes: []}, A = [], brand = 'Toutes', term = '';
+const $ = id => document.getElementById(id);
+
+function hl(name){
+  if(!term) return esc(name);
+  const i = norm(name).indexOf(term);
+  if(i < 0) return esc(name);
+  return esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + term.length)) + '</mark>' + esc(name.slice(i + term.length));
+}
+function row(s){
+  const q = Number(s.q);
+  if(q <= 0) return `<li class="out"><span>${hl(s.n)}</span><span class="q">Rupture</span></li>`;
+  const last = q <= 1 ? '<span class="last">Dernières unités</span>' : '';
+  return `<li><span>${hl(s.n)}${last}</span><span class="q">×${q}</span></li>`;
+}
+const match = s => !term || norm(s.n).includes(term);
+const sorted = list => [...list.filter(s => s.q > 0), ...list.filter(s => s.q <= 0)];
+const isNew = g => (g.etiquettes || []).some(t => NEW.includes(String(t).toUpperCase()));
+function visible(){
+  const gs = D.gammes.filter(g => brand === 'Toutes' || g.marque === brand);
+  return [...gs.filter(isNew), ...gs.filter(g => !isNew(g))];
+}
+
+function render(){
+  let shown = 0, total = 0;
+  const html = visible().map(g => {
+    let body = '';
+    if(g.lots){
+      body = g.lots.map(l => {
+        const r = l.saveurs.filter(match);
+        if(!r.length) return '';
+        const n = l.saveurs.reduce((a, s) => a + s.q, 0);
+        return `<li class="lot" style="border:0">${esc(l.nom)} — ${n} ${esc(l.unite || 'boîtes')}</li>` + r.map(row).join('');
+      }).join('');
+    } else {
+      body = sorted(g.saveurs.filter(match)).map(row).join('');
+    }
+    if(!body) return '';
+    shown++; total += Number(g.total) || 0;
+    const tags = (g.etiquettes || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+    const ph = g.photo ? `<button class="ph" type="button" data-src="${esc(g.photo)}" aria-label="Agrandir la photo ${esc(g.nom)}"><img loading="lazy" src="${esc(g.photo)}" alt="${esc(g.nom)}"></button>` : '';
+    return `<article class="card" id="${esc(g.id)}">${ph}<div class="hd"><h3>${esc(g.nom)}</h3><div class="meta">${g.meta ? esc(g.meta) : Number(g.total) + ' ' + esc(g.unite || 'boîtes')} ${tags}</div></div><ul class="list">${body}</ul></article>`;
+  }).join('');
+  $('grid').innerHTML = html;
+  $('empty').hidden = shown > 0;
+  $('count').textContent = shown ? `${shown} gamme${shown > 1 ? 's' : ''}` : '';
+  $('toc').innerHTML = visible().map(g => `<a href="#${esc(g.id)}">${esc(g.nom)}</a>`).join('');
+}
+function chips(){
+  const b = ['Toutes', ...new Set(D.gammes.map(g => g.marque))];
+  $('chips').innerHTML = b.map(x => `<button type="button" aria-pressed="${x === brand}" data-b="${esc(x)}">${esc(x)}</button>`).join('');
+}
+function arrivals(){
+  if(!A.length) return;
+  $('arrSec').hidden = false;
+  $('arr').innerHTML = A.map(a => `<article>${a.photo ? `<button class="ph" type="button" data-src="${esc(a.photo)}" aria-label="Agrandir la photo ${esc(a.nom)}"><img loading="lazy" src="${esc(a.photo)}" alt="${esc(a.nom)}"></button>` : ''}<div class="b"><h3>${esc(a.nom)}</h3><span class="tag route">${esc(a.statut || 'En route')}</span><ul>${(a.saveurs || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></div></article>`).join('');
+}
+function openLb(src){ $('lbimg').src = src; $('lb').classList.add('on'); }
+function closeLb(){ $('lb').classList.remove('on'); }
+
+$('q').addEventListener('input', e => { term = norm(e.target.value.trim()); render(); });
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  brand = b.dataset.b; chips(); render();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ph'); if(b) openLb(b.dataset.src);
+});
+$('lb').addEventListener('click', closeLb);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeLb(); });
+
+const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+let ENC = null, EXP = null;
+function lockIfExpired(){
+  if(EXP && Date.now() > EXP && $('gate').hidden){
+    try { localStorage.removeItem('lrsk-code'); } catch(e) {}
+    D = {gammes: []}; A = []; $('main').hidden = true; $('bar').hidden = true; $('gate').hidden = false;
+    $('err').textContent = 'Ce code a expiré. Demandez le code du jour.';
+  }
+}
+setInterval(lockIfExpired, 30000);
+document.addEventListener('visibilitychange', lockIfExpired);
+async function unlock(code){
+  const c = code.trim().toUpperCase();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(ENC.salt), iterations: ENC.it, hash: 'SHA-256'},
+    base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(ENC.iv)}, key, b64(ENC.ct));
+  const o = JSON.parse(new TextDecoder().decode(pt));
+  if(o.exp && Date.now() > o.exp){ try { localStorage.removeItem('lrsk-code'); } catch(e) {} throw new Error('expired'); }
+  EXP = o.exp || null;
+  D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
+  try { localStorage.setItem('lrsk-code', JSON.stringify({date: ENC.date, code: c})); } catch(e) {}
+  $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
+  chips(); arrivals(); render();
+}
+$('gate').addEventListener('submit', async e => {
+  e.preventDefault(); $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Vérification…';
+  try { await unlock($('code').value); }
+  catch(err) { $('err').textContent = ENC ? 'Code incorrect ou expiré. Demandez le code du jour.' : 'Le stock n\'a pas pu être chargé. Réessayez.'; }
+  $('go').disabled = false; $('go').textContent = 'Voir le stock';
+});
+async function ownerUnlock(){
+  try {
+    if(!window.claude || !window.claude.use) return;
+    const user = await window.claude.use('user');
+    if(!user || !(await user.isOwner())) return;
+    const db = await window.claude.use('db');
+    if(!db) return;
+    const snap = await db.doc('prive/code').get();
+    const c = snap.exists ? snap.data().code : null;
+    if(c && $('gate') && !$('gate').hidden){ await unlock(String(c)); }
+  } catch(e) {}
+}
+fetch('catalogue.enc.json', {cache: 'no-store'}).then(r => r.json()).then(async enc => {
+  ENC = enc; $('date').textContent = enc.date || '';
+  if(enc.exp && Date.now() > enc.exp){ $('err').textContent = 'Le code d\'hier a expiré. Demandez le code du jour.'; }
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('lrsk-code') || 'null'); } catch(e) {}
+  if(saved && saved.date === enc.date){ try { await unlock(saved.code); return; } catch(e) {} }
+  ownerUnlock();
+}).catch(() => { $('err').textContent = 'Le stock n\'a pas pu être chargé. Réessayez dans un instant.'; });
+}
+</script>
+</body>
+</html>
