@@ -182,6 +182,28 @@ function arrivals(){
   $('arrSec').hidden = false;
   $('arr').innerHTML = A.map(a => `<article>${a.photo ? `<button class="ph" type="button" data-src="${esc(a.photo)}" aria-label="Agrandir la photo ${esc(a.nom)}"><img loading="lazy" src="${esc(a.photo)}" alt="${esc(a.nom)}"></button>` : ''}<div class="b"><h3>${esc(a.nom)}</h3><span class="tag route">${esc(a.statut || 'En route')}</span><ul>${(a.saveurs || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul></div></article>`).join('');
 }
+function lrsk(st){
+  const rd = q => { q = Number(q)||0; return q >= 10 ? Math.floor(q/10)*10 : q; };
+  const sum = l => l.reduce((a,s)=>a+(Number(s.q)||0),0);
+  const ORDER = ['jnr gorilla','maxfel','jnr stellarc','alfakher','jnr zpluse','jnr shishago','jnr cruiser','jnr aerox'];
+  const rank = g => { const n = String(g.nom).toLowerCase(); const i = ORDER.findIndex(k => n.includes(k)); return i < 0 ? 99 : i; };
+  const gs = (st.gammes||[]).filter(g => !/vaporesso|flux\s*pro/i.test(g.nom)).map(g => {
+    g = JSON.parse(JSON.stringify(g));
+    if(g.lots){
+      g.lots.forEach(l => l.saveurs.forEach(s => s.q = rd(s.q)));
+      const by = {}; g.lots.forEach(l => { const u = l.unite || 'boîtes'; by[u] = (by[u]||0) + sum(l.saveurs); });
+      g.meta = Object.entries(by).map(([u,n]) => n + ' ' + u).join(' + ');
+      g.total = Object.values(by).reduce((a,b)=>a+b,0);
+    } else if(g.saveurs){
+      g.saveurs.forEach(s => s.q = rd(s.q));
+      g.total = sum(g.saveurs);
+      if(g.meta) g.meta = g.total + ' ' + (g.unite || 'boîtes');
+    }
+    return g;
+  });
+  gs.sort((a,b) => rank(a) - rank(b));
+  return Object.assign({}, st, {gammes: gs});
+}
 function openLb(src){ $('lbimg').src = src; $('lb').classList.add('on'); }
 function closeLb(){ $('lb').classList.remove('on'); }
 
@@ -216,7 +238,7 @@ async function unlock(code){
   const o = JSON.parse(new TextDecoder().decode(pt));
   if(o.exp && Date.now() > o.exp){ try { localStorage.removeItem('lrsk-code'); } catch(e) {} throw new Error('expired'); }
   EXP = o.exp || null;
-  D = o.stock; A = Array.isArray(o.arrivages) ? o.arrivages : [];
+  D = lrsk(o.stock); A = Array.isArray(o.arrivages) ? o.arrivages : [];
   try { localStorage.setItem('lrsk-code', JSON.stringify({date: ENC.date, code: c})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
   chips(); arrivals(); render();
