@@ -269,5 +269,9 @@ fetch('catalogue.enc.json', {cache: 'no-store'}).then(r => r.json()).then(async 
 }).catch(() => { $('err').textContent = 'Le stock n\'a pas pu être chargé. Réessayez dans un instant.'; });
 }
 </script>
+<script>
+/* Liens de gamme : rester sur cette page (la balise base pointe ailleurs pour les fichiers) */
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();var id=a.getAttribute('href').slice(1);var el=document.getElementById(id);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});try{history.replaceState(null,'',location.pathname+'#'+id);}catch(x){}}},true);
+</script>
 </body>
 </html>
