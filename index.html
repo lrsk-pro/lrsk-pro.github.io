@@ -186,9 +186,9 @@ function lrsk(st){
   const ORDER = ['lion king','jnr shishago','falcon gem','alfakher','jnr aerox','jnr gorilla','maxfel','jnr stellarc','jnr zpluse','jnr cruiser'];
   const rank = g => { const n = String(g.nom).toLowerCase(); const i = ORDER.findIndex(k => n.includes(k)); return i < 0 ? 99 : i; };
   const gs = (st.gammes||[]).filter(g => !/vaporesso|flux\s*pro/i.test(g.nom)).map(g => {
-    g = JSON.parse(JSON.stringify(g)); if(g.lots){ const onlyBox = g.lots.every(l => /bo[îi]te/i.test(l.unite||'boîtes')); const fl = []; (onlyBox ? g.lots : g.lots.filter(l => !/bo[îi]te/i.test(l.unite||'boîtes'))).forEach(l => l.saveurs.forEach(x => fl.push(x))); delete g.lots; g.saveurs = fl; g.unite = onlyBox ? 'boîtes' : 'pièces'; delete g.meta; g.etiquettes = onlyBox ? (g.etiquettes||[]) : (g.etiquettes||[]).filter(t => !/imm[ée]diate/i.test(t)); }
+    g = JSON.parse(JSON.stringify(g)); if(g.lots && g.lots.every(l => /bo[îi]te/i.test(l.unite||'boîtes'))){ const onlyBox = g.lots.every(l => /bo[îi]te/i.test(l.unite||'boîtes')); const fl = []; (onlyBox ? g.lots : g.lots.filter(l => !/bo[îi]te/i.test(l.unite||'boîtes'))).forEach(l => l.saveurs.forEach(x => fl.push(x))); delete g.lots; g.saveurs = fl; g.unite = onlyBox ? 'boîtes' : 'pièces'; delete g.meta; g.etiquettes = onlyBox ? (g.etiquettes||[]) : (g.etiquettes||[]).filter(t => !/imm[ée]diate/i.test(t)); }
     if(g.lots){
-      g.lots.forEach(l => l.saveurs.forEach(s => s.q = rd(s.q))); g.lots.forEach(l => { if(/entrep|d[ée]p[ôo]t|stock/i.test(l.nom) && !/imm[ée]diate/i.test(l.nom)) l.nom = 'À la pièce'; });
+      g.lots.forEach(l => { if(!/bo[îi]te/i.test(l.unite||'boîtes')) l.saveurs.forEach(s => s.q = rd(s.q)); }); g.lots.forEach(l => { if(/entrep|d[ée]p[ôo]t|stock/i.test(l.nom) && !/imm[ée]diate/i.test(l.nom)) l.nom = 'À la pièce'; });
       const by = {}; g.lots.forEach(l => { const u = l.unite || 'boîtes'; by[u] = (by[u]||0) + sum(l.saveurs); });
       g.meta = Object.entries(by).map(([u,n]) => n + ' ' + u).join(' + ');
       g.total = Object.values(by).reduce((a,b)=>a+b,0);
