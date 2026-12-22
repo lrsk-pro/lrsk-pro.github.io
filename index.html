@@ -117,6 +117,34 @@ footer b{color:var(--ink)}
 @media(max-width:600px){.top{padding:16px 16px 20px;flex-wrap:wrap;gap:10px 12px}.top img{height:40px}.top h1{font-size:24px}.top .date{order:3;flex-basis:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:7px 12px}.top .date b{display:inline;font-size:15px}.arr ul{columns:1}.stats{gap:8px}.stats div{padding:10px}.stats b{font-size:16px}.stats span{font-size:10px}.card h3{font-size:18px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){.card,.card .ph img,.news a{transition:none}}
+
+/* commande */
+.st{display:inline-flex;align-items:center;gap:4px;margin-left:8px;vertical-align:middle}
+.st button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 16px Poppins,sans-serif;cursor:pointer;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.st button.p{background:var(--hero);color:#fff;border-color:var(--hero)}
+.st button:disabled{opacity:.3;cursor:default}
+.st .n{min-width:30px;text-align:center;font-weight:700;color:var(--gold-t);font-size:13px}
+.list li.sel{background:#FFF4E8;margin:0 -16px;padding:8px 16px}
+.list li>span:first-child{flex:1;min-width:0}
+.list li>.q{display:grid;grid-template-columns:3.6em auto;align-items:center;justify-items:end;flex:none}
+.cart{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--hero);border-top:3px solid var(--gold);padding:8px max(4vw,12px);display:none}
+.cart.on{display:block}
+.cart .in{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.cart .t{flex:1;min-width:0;color:#fff;font-weight:600;font-size:15px;line-height:1.25}
+.cart .t small{display:block;font-weight:500;font-size:12px;color:var(--gold-l)}
+.cart button{min-height:44px;font:700 15px Poppins,sans-serif;border:0;border-radius:12px;padding:0 18px;white-space:nowrap;flex:none;cursor:pointer;background:var(--gold);color:#fff}
+.sheet{position:fixed;inset:0;z-index:25;background:rgba(1,29,60,.75);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;border-top:4px solid var(--gold);padding:18px}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.sheet .ref{color:var(--gold-t);font-weight:700;font-size:13px}
+.sheet pre{white-space:pre-wrap;font:14px/1.5 Poppins,sans-serif;background:var(--page);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.sheet input{width:100%;font:500 16px Poppins,sans-serif;padding:11px 14px;border:2px solid var(--line);border-radius:12px;margin:6px 0 4px}
+.sheet .acts{display:grid;gap:8px;margin-top:10px}
+.sheet .acts button{min-height:48px;display:flex;align-items:center;justify-content:center;font:700 16px Poppins,sans-serif;border-radius:12px;border:0;cursor:pointer}
+.wa{background:#1f9d55;color:#fff}.sn{background:#fffc00;color:#111}.cl{background:transparent;color:var(--mute);border:1px solid var(--line)!important}
+.sheet .note{font-size:12px;color:var(--mute);margin:8px 0 0}
+body.hascart footer{padding-bottom:90px}
 </style>
 </head>
 <body>
@@ -157,6 +185,19 @@ footer b{color:var(--ink)}
 <footer>
   <p><b>Document réservé aux professionnels.</b></p>
 </footer>
+<div class="cart" id="cart"><div class="in"><div class="t" id="cartT"></div><button type="button" id="cartGo">Commander</button></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Ma commande"><div class="box">
+  <h3>Ma commande</h3><div class="ref" id="ref"></div>
+  <pre id="recap"></pre>
+  <label for="who" style="font-size:14px;font-weight:600">Votre prénom ou pseudo</label>
+  <input id="who" autocomplete="nickname" placeholder="Ex. Samy">
+  <div class="acts">
+    <button class="wa" type="button" id="sendWa">Envoyer sur WhatsApp</button>
+    <button class="sn" type="button" id="sendSn">Copier pour Snapchat</button>
+    <button class="cl" type="button" id="sheetX">Continuer mes choix</button>
+  </div>
+  <p class="note">Ceci est une demande de commande, pas une commande ferme. Votre interlocuteur LRSK vous confirme la disponibilité, le prix et les conditions avant toute validation.</p>
+</div></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo agrandie"><button class="x" type="button" aria-label="Fermer">×</button><img id="lbimg" alt=""></div>
 <script>
 {
@@ -172,11 +213,19 @@ function hl(name){
   if(i < 0) return esc(name);
   return esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + term.length)) + '</mark>' + esc(name.slice(i + term.length));
 }
-function row(s){
+const CART = {};
+const WA = '33745273977';
+const unitOf = k => (UNIT[k] || 'pièces');
+const UNIT = {};
+function row(s, k, unit){
   const q = Number(s.q);
   if(q <= 0) return `<li class="out"><span>${hl(s.n)}</span><span class="q">Rupture</span></li>`;
   const last = q <= 1 ? '<span class="last">Dernières unités</span>' : '';
-  return `<li><span>${hl(s.n)}${last}</span><span class="q">×${q}</span></li>`;
+  if(!k) return `<li><span>${hl(s.n)}${last}</span><span class="q">×${q}</span></li>`;
+  UNIT[k] = unit;
+  const step = /bo[îi]te/i.test(unit) || q < 10 ? 1 : 10;
+  const n = CART[k] || 0;
+  return `<li class="${n ? 'sel' : ''}"><span>${hl(s.n)}${last}</span><span class="q">×${q}<span class="st"><button type="button" data-k="${esc(k)}" data-d="-${step}" aria-label="Retirer ${esc(s.n)}" ${n ? '' : 'disabled'}>−</button><span class="n">${n || ''}</span><button class="p" type="button" data-k="${esc(k)}" data-d="${step}" data-max="${q}" aria-label="Ajouter ${esc(s.n)}" ${n >= q ? 'disabled' : ''}>+</button></span></span></li>`;
 }
 const match = s => !term || norm(s.n).includes(term);
 const sorted = list => [...list.filter(s => s.q > 0), ...list.filter(s => s.q <= 0)];
@@ -206,10 +255,10 @@ function render(){
         const r = l.saveurs.filter(match);
         if(!r.length) return '';
         const n = l.saveurs.reduce((a, s) => a + s.q, 0);
-        return `<li class="lot" style="border:0">${esc(l.nom)} — ${n} ${esc(l.unite || 'boîtes')}</li>` + r.map(row).join('');
+        return `<li class="lot" style="border:0">${esc(l.nom)} — ${n} ${esc(l.unite || 'boîtes')}</li>` + r.map(x => row(x, g.id + '|' + l.nom + '|' + x.n, l.unite || 'boîtes')).join('');
       }).join('');
     } else {
-      body = sorted(g.saveurs.filter(match)).map(row).join('');
+      body = sorted(g.saveurs.filter(match)).map(x => row(x, g.id + '||' + x.n, g.unite || 'boîtes')).join('');
     }
     if(!body) return '';
     shown++; total += Number(g.total) || 0;
@@ -254,6 +303,54 @@ function lrsk(st){
   gs.sort((a,b) => rank(a) - rank(b));
   return Object.assign({}, st, {gammes: gs});
 }
+
+function gname(id){ const g = D.gammes.find(x => x.id === id); return g ? g.nom : id; }
+function totals(){ const t = {}; for(const [k, n] of Object.entries(CART)){ if(!n) continue; const u = unitOf(k); t[u] = (t[u] || 0) + n; } return t; }
+const pl = (n, u) => n > 1 ? u : u.replace(/s$/, '');
+const totTxt = () => Object.entries(totals()).map(([u, n]) => `${n} ${pl(n, u)}`).join(' + ');
+let REF = '';
+function newRef(){ const d = new Date(); const r = Math.random().toString(36).slice(2, 6).toUpperCase(); return `#LR-${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${r}`; }
+function message(){
+  const who = $('who').value.trim(); const by = {};
+  for(const [k, n] of Object.entries(CART)){ if(!n) continue; const [gid, lot, name] = k.split('|'); (by[gid] = by[gid] || []).push(`– ${name} x${n} ${pl(n, unitOf(k))}${lot && /imm/i.test(lot) ? ' (dispo immédiate)' : ''}`); }
+  let t = `COMMANDE LRSK ${REF}\nClient : ${who || '…'}\nStock du ${$('date').textContent}\n`;
+  for(const g of D.gammes){ if(!by[g.id]) continue; t += `\n${g.nom} :\n` + by[g.id].join('\n') + '\n'; }
+  return t + `\nTotal : ${totTxt()}`;
+}
+function saveState(open){ try { localStorage.setItem('lrsk-devis', JSON.stringify({cart: CART, unit: UNIT, who: $('who').value, ref: REF, date: ENC && ENC.date, open: open === undefined ? $('sheet').classList.contains('on') : open})); } catch(e) {} }
+function restoreState(){
+  let st = null; try { st = JSON.parse(localStorage.getItem('lrsk-devis') || 'null'); } catch(e) {}
+  if(!st) return;
+  const stock = {};
+  for(const g of D.gammes){ for(const s of (g.saveurs || [])) stock[g.id + '||' + s.n] = s.q; for(const l of (g.lots || [])) for(const s of l.saveurs) stock[g.id + '|' + l.nom + '|' + s.n] = s.q; }
+  for(const [k, n] of Object.entries(st.cart || {})){ const m = stock[k] || 0; if(m > 0) CART[k] = Math.min(n, m); }
+  Object.assign(UNIT, st.unit || {}); $('who').value = st.who || ''; REF = st.ref || '';
+  render(); updCart();
+  if(st.open && Object.keys(CART).length){ if(!REF) REF = newRef(); updSheet(); $('sheet').classList.add('on'); }
+}
+function updCart(){
+  const has = Object.keys(CART).length > 0; saveState();
+  $('cart').classList.toggle('on', has); document.body.classList.toggle('hascart', has);
+  $('cartT').innerHTML = esc(totTxt()) + '<small>Vérifiez votre sélection puis envoyez-la</small>';
+}
+function updSheet(){ $('recap').textContent = message(); $('ref').textContent = REF; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.st button'); if(!b) return;
+  const k = b.dataset.k, d = Number(b.dataset.d); const max = Number(b.closest('.st').querySelector('.p').dataset.max);
+  CART[k] = Math.max(0, Math.min(max, (CART[k] || 0) + d)); if(!CART[k]) delete CART[k]; render(); updCart();
+});
+$('cartGo').addEventListener('click', () => { if(!REF) REF = newRef(); updSheet(); $('sheet').classList.add('on'); saveState(true); });
+$('sheetX').addEventListener('click', () => { $('sheet').classList.remove('on'); saveState(false); });
+$('sheet').addEventListener('click', e => { if(e.target.id === 'sheet'){ $('sheet').classList.remove('on'); saveState(false); } });
+$('who').addEventListener('input', () => { updSheet(); saveState(); });
+function needWho(){ if($('who').value.trim()) return false; $('who').focus(); $('who').placeholder = 'Indiquez votre prénom ou pseudo'; return true; }
+$('sendWa').addEventListener('click', () => { if(needWho()) return; window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message()); });
+$('sendSn').addEventListener('click', () => {
+  if(needWho()) return; const t = message();
+  try { navigator.clipboard.writeText(t).catch(() => {}); } catch(e) {}
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch(e) {}
+  $('sendSn').textContent = 'Copié ✓ collez-le dans Snapchat';
+});
 function openLb(src){ $('lbimg').src = src; $('lb').classList.add('on'); }
 function closeLb(){ $('lb').classList.remove('on'); }
 
@@ -266,7 +363,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.ph'); if(b) openLb(b.dataset.src);
 });
 $('lb').addEventListener('click', closeLb);
-document.addEventListener('keydown', e => { if(e.key === 'Escape') closeLb(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeLb(); $('sheet').classList.remove('on'); } });
 
 const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 let ENC = null, EXP = null;
@@ -291,7 +388,7 @@ async function unlock(code){
   D = lrsk(o.stock); A = Array.isArray(o.arrivages) ? o.arrivages : [];
   try { localStorage.setItem('lrsk-code', JSON.stringify({date: ENC.date, code: c})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
-  chips(); arrivals(); render();
+  chips(); arrivals(); render(); restoreState();
 }
 $('gate').addEventListener('submit', async e => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Vérification…';
