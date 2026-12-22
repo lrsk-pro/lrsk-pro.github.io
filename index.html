@@ -193,7 +193,6 @@ body.hascart footer{padding-bottom:90px}
   <input id="who" autocomplete="nickname" placeholder="Ex. Samy">
   <div class="acts">
     <button class="wa" type="button" id="sendWa">Envoyer sur WhatsApp</button>
-    <button class="sn" type="button" id="sendSn">Copier pour Snapchat</button>
     <button class="cl" type="button" id="sheetX">Continuer mes choix</button>
   </div>
   <p class="note">Ceci est une demande de commande, pas une commande ferme. Votre interlocuteur LRSK vous confirme la disponibilité, le prix et les conditions avant toute validation.</p>
@@ -214,7 +213,7 @@ function hl(name){
   return esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + term.length)) + '</mark>' + esc(name.slice(i + term.length));
 }
 const CART = {};
-const WA = '33745273977';
+let WA = '33745273977';
 const unitOf = k => (UNIT[k] || 'pièces');
 const UNIT = {};
 function row(s, k, unit){
@@ -345,12 +344,6 @@ $('sheet').addEventListener('click', e => { if(e.target.id === 'sheet'){ $('shee
 $('who').addEventListener('input', () => { updSheet(); saveState(); });
 function needWho(){ if($('who').value.trim()) return false; $('who').focus(); $('who').placeholder = 'Indiquez votre prénom ou pseudo'; return true; }
 $('sendWa').addEventListener('click', () => { if(needWho()) return; window.location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(message()); });
-$('sendSn').addEventListener('click', () => {
-  if(needWho()) return; const t = message();
-  try { navigator.clipboard.writeText(t).catch(() => {}); } catch(e) {}
-  try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch(e) {}
-  $('sendSn').textContent = 'Copié ✓ collez-le dans Snapchat';
-});
 function openLb(src){ $('lbimg').src = src; $('lb').classList.add('on'); }
 function closeLb(){ $('lb').classList.remove('on'); }
 
@@ -381,10 +374,14 @@ async function unlock(code){
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(ENC.salt), iterations: ENC.it, hash: 'SHA-256'},
     base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
-  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(ENC.iv)}, key, b64(ENC.ct));
+  const keys = Array.isArray(ENC.keys) && ENC.keys.length ? ENC.keys : [{iv: ENC.iv, ct: ENC.ct}];
+  let pt = null;
+  for(const k of keys){ try { pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(k.iv)}, key, b64(k.ct)); break; } catch(e) {} }
+  if(!pt) throw new Error('bad code');
   const o = JSON.parse(new TextDecoder().decode(pt));
   if(o.exp && Date.now() > o.exp){ try { localStorage.removeItem('lrsk-code'); } catch(e) {} throw new Error('expired'); }
   EXP = o.exp || null;
+  if(o.wa) WA = String(o.wa).replace(/\D/g, '');
   D = lrsk(o.stock); A = Array.isArray(o.arrivages) ? o.arrivages : [];
   try { localStorage.setItem('lrsk-code', JSON.stringify({date: ENC.date, code: c})); } catch(e) {}
   $('gate').hidden = true; $('bar').hidden = false; $('main').hidden = false;
