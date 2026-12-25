@@ -410,7 +410,7 @@ fetch('catalogue.enc.json', {cache: 'no-store'}).then(r => r.json()).then(async 
   if(enc.exp && Date.now() > enc.exp){ $('err').textContent = 'Le code d\'hier a expiré. Demandez le code du jour.'; }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('lrsk-code') || 'null'); } catch(e) {}
-  if(saved && saved.date === enc.date){ try { await unlock(saved.code); return; } catch(e) {} }
+  if(saved && saved.code){ try { await unlock(saved.code); return; } catch(e) { try { localStorage.removeItem('lrsk-code'); } catch(e2) {} } }
   ownerUnlock();
 }).catch(() => { $('err').textContent = 'Le stock n\'a pas pu être chargé. Réessayez dans un instant.'; });
 }
