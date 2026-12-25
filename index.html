@@ -408,6 +408,9 @@ async function ownerUnlock(){
 fetch('catalogue.enc.json', {cache: 'no-store'}).then(r => r.json()).then(async enc => {
   ENC = enc; $('date').textContent = enc.date || '';
   if(enc.exp && Date.now() > enc.exp){ $('err').textContent = 'Le code d\'hier a expiré. Demandez le code du jour.'; }
+  let hk = null;
+  try { const m = location.hash.match(/(?:^#|&)cle=([^&]+)/); if(m){ hk = decodeURIComponent(m[1]); history.replaceState(null, '', location.origin + location.pathname + location.search); } } catch(e) {}
+  if(hk){ try { await unlock(hk); return; } catch(e) { $('err').textContent = 'Lien d\'accès invalide.'; } }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('lrsk-code') || 'null'); } catch(e) {}
   if(saved && saved.code){ try { await unlock(saved.code); return; } catch(e) { try { localStorage.removeItem('lrsk-code'); } catch(e2) {} } }
