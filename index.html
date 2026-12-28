@@ -162,7 +162,7 @@ body.hascart footer{padding-bottom:90px}
 .v-st:before{content:"";position:absolute;left:50%;bottom:44px;width:min(560px,96%);height:46px;margin-left:calc(min(560px,96%)/-2);border-radius:50%;background:radial-gradient(closest-side,rgba(254,133,1,.5),transparent)}
 .v-it{position:absolute;left:50%;bottom:62px;height:290px;width:0;display:flex;justify-content:center;align-items:flex-end;opacity:0;transform:translateX(var(--x,0)) scale(.5);transform-origin:50% 100%;transition:transform .9s cubic-bezier(.22,.75,.2,1),opacity .9s;pointer-events:none}
 .v-it img{height:100%;width:auto;max-width:none;flex:none;filter:drop-shadow(0 16px 18px rgba(0,0,0,.45))}
-.v-it.cut img{-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+.v-it.pt img{height:78%}
 .v-it.on{opacity:1;transform:none}
 .v-it.sd{opacity:.3;transform:translateX(var(--x)) scale(.58)}
 .v-it.on img{animation:v-fl 6s ease-in-out infinite}
@@ -317,8 +317,10 @@ function lrsk(st){
   const sum = l => l.reduce((a,s)=>a+(Number(s.q)||0),0);
   const ORDER = ['lion king','jnr shishago','falcon gem','alfakher','jnr aerox','jnr gorilla','maxfel','jnr stellarc','jnr zpluse','jnr cruiser'];
   const rank = g => { const n = String(g.nom).toLowerCase(); const i = ORDER.findIndex(k => n.includes(k)); return i < 0 ? 99 : i; };
+  const HD = [['lion king','lion'],['shishago','shishago'],['falcon gem','falcon'],['hypermax','hypermax'],['luxora','luxora'],['stellarc','stellarc'],['gorilla x','gorilla'],['zpluse','zpluse'],['cruiser','cruiser'],['10 ml','e10'],['50 ml','e50'],['aerox','aerox']];
+  const hd = g => { const h = HD.find(x => norm(g.nom).includes(x[0])); if(h) g.photo = location.origin + '/img/hd/' + h[1] + '.jpg'; return g; };
   const gs = (st.gammes||[]).filter(g => !/vaporesso|flux\s*pro/i.test(g.nom)).map(g => {
-    g = JSON.parse(JSON.stringify(g)); if(g.lots && g.lots.every(l => /bo[îi]te/i.test(l.unite||'boîtes'))){ const onlyBox = g.lots.every(l => /bo[îi]te/i.test(l.unite||'boîtes')); const fl = []; (onlyBox ? g.lots : g.lots.filter(l => !/bo[îi]te/i.test(l.unite||'boîtes'))).forEach(l => l.saveurs.forEach(x => fl.push(x))); delete g.lots; g.saveurs = fl; g.unite = onlyBox ? 'boîtes' : 'pièces'; delete g.meta; g.etiquettes = onlyBox ? (g.etiquettes||[]) : (g.etiquettes||[]).filter(t => !/imm[ée]diate/i.test(t)); }
+    g = hd(JSON.parse(JSON.stringify(g))); if(g.lots && g.lots.every(l => /bo[îi]te/i.test(l.unite||'boîtes'))){ const onlyBox = g.lots.every(l => /bo[îi]te/i.test(l.unite||'boîtes')); const fl = []; (onlyBox ? g.lots : g.lots.filter(l => !/bo[îi]te/i.test(l.unite||'boîtes'))).forEach(l => l.saveurs.forEach(x => fl.push(x))); delete g.lots; g.saveurs = fl; g.unite = onlyBox ? 'boîtes' : 'pièces'; delete g.meta; g.etiquettes = onlyBox ? (g.etiquettes||[]) : (g.etiquettes||[]).filter(t => !/imm[ée]diate/i.test(t)); }
     if(g.lots){
       g.lots.forEach(l => { if(!/bo[îi]te/i.test(l.unite||'boîtes')) l.saveurs.forEach(s => s.q = rd(s.q)); }); g.lots.forEach(l => { if(/entrep|d[ée]p[ôo]t|stock/i.test(l.nom) && !/imm[ée]diate/i.test(l.nom)) l.nom = 'À la pièce'; });
       const by = {}; g.lots.forEach(l => { const u = l.unite || 'boîtes'; by[u] = (by[u]||0) + sum(l.saveurs); });
@@ -427,9 +429,9 @@ function vitrine(){
   const L = VIT.map(v => ({f: v[1], g: D.gammes.find(g => norm(g.nom).includes(v[0]))})).filter(x => x.g), N = L.length;
   $('vit').hidden = !N; $('cat').classList.toggle('v-on', !!N); if(!N || vOn) return; vOn = true;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let cur = 0, play = !calm, timer = 0, wait = 0;
-  $('vSt').innerHTML = L.map(x => `<div class="v-it${x.f === 'hypermax' ? ' cut' : ''}"><img data-v="${location.origin}/img/vitrine/${x.f}.webp" alt=""></div>`).join('');
+  $('vSt').innerHTML = L.map(x => `<div class="v-it${x.f === 'aerox' ? ' pt' : ''}"><img data-v="${location.origin}/img/vitrine/${x.f}.webp?v=2" alt=""></div>`).join('');
   const it = [...$('vSt').children];
-  function text(){ const g = L[cur].g, n = new Set(allS(g).filter(s => s.q > 0).map(s => s.n)).size; $('vTx').innerHTML = `<div class="mk">${esc(g.marque || '')}</div><div class="nm">${esc(g.nom.replace(/^(jnr|maxfel)\s+/i, '').replace(/\s*rechargeable$/i, '').replace(/^alfakher/i, 'AL FAKHER'))}</div><p class="sv">${n} saveurs en stock</p><button type="button" data-vg="${esc(g.id)}">Voir les saveurs</button>`; }
+  function text(){ const g = L[cur].g, n = new Set(allS(g).filter(s => s.q > 0).map(s => s.n)).size; $('vTx').innerHTML = `<div class="mk">${esc(g.marque || '')}</div><div class="nm">${esc(g.nom.replace(/^(jnr|maxfel)\s+/i, '').replace(/\s*rechargeable$/i, '').replace(/^alfakher\s+/i, ''))}</div><p class="sv">${n} saveurs en stock</p><button type="button" data-vg="${esc(g.id)}">Voir les saveurs</button>`; }
   function place(){
     const w = $('vSt').clientWidth, gap = Math.min(w * .4, 270);
     it.forEach((e, i) => { let o = (i - cur + N) % N; if(o > N / 2) o -= N; e.style.setProperty('--x', Math.sign(o) * gap * Math.min(Math.abs(o), 1.6) + 'px'); e.classList.toggle('on', o === 0); e.classList.toggle('sd', Math.abs(o) === 1);
