@@ -315,9 +315,9 @@ function arrivals(){
 function lrsk(st){
   const rd = q => { q = Number(q)||0; return q >= 10 ? Math.floor(q/10)*10 : q; };
   const sum = l => l.reduce((a,s)=>a+(Number(s.q)||0),0);
-  const ORDER = ['lion king','jnr shishago','falcon gem','alfakher','jnr aerox','jnr gorilla','maxfel','jnr stellarc','jnr zpluse','jnr cruiser'];
+  const ORDER = ['lion king','jnr shishago','falcon gem','falcon x','falcon nexus','jpuff','alien x','alfakher','jnr aerox','jnr gorilla','maxfel','jnr stellarc','jnr zpluse','jnr cruiser'];
   const rank = g => { const n = String(g.nom).toLowerCase(); const i = ORDER.findIndex(k => n.includes(k)); return i < 0 ? 99 : i; };
-  const HD = [['lion king','lion'],['shishago','shishago'],['falcon gem','falcon'],['hypermax','hypermax'],['luxora','luxora'],['stellarc','stellarc'],['gorilla x','gorilla'],['zpluse','zpluse'],['cruiser','cruiser'],['10 ml','e10'],['50 ml','e50'],['aerox','aerox']];
+  const HD = [['lion king','lion'],['shishago','shishago'],['falcon gem','falcon'],['hypermax','hypermax'],['luxora','luxora'],['stellarc','stellarc'],['gorilla x','gorilla'],['zpluse','zpluse'],['cruiser','cruiser'],['10 ml','e10'],['50 ml','e50'],['aerox','aerox'],['falcon x','falconx'],['falcon nexus','nexus'],['jpuff','jpuff'],['alien x','alien']];
   const hd = g => { const h = HD.find(x => norm(g.nom).includes(x[0])); if(h) g.photo = location.origin + '/img/hd/' + h[1] + '.jpg'; return g; };
   const gs = (st.gammes||[]).filter(g => !/vaporesso|flux\s*pro/i.test(g.nom)).map(g => {
     g = hd(JSON.parse(JSON.stringify(g))); if(g.lots && g.lots.every(l => /bo[îi]te/i.test(l.unite||'boîtes'))){ const onlyBox = g.lots.every(l => /bo[îi]te/i.test(l.unite||'boîtes')); const fl = []; (onlyBox ? g.lots : g.lots.filter(l => !/bo[îi]te/i.test(l.unite||'boîtes'))).forEach(l => l.saveurs.forEach(x => fl.push(x))); delete g.lots; g.saveurs = fl; g.unite = onlyBox ? 'boîtes' : 'pièces'; delete g.meta; g.etiquettes = onlyBox ? (g.etiquettes||[]) : (g.etiquettes||[]).filter(t => !/imm[ée]diate/i.test(t)); }
@@ -423,7 +423,7 @@ async function unlock(code){
 }
 
 /* Bandeau animé. Une gamme sans visuel dans cette liste n'y apparaît pas ; elle reste dans le catalogue. */
-const VIT = [['lion king','lion'],['shishago','shishago'],['falcon gem','falcon'],['hypermax','hypermax'],['luxora','luxora'],['stellarc','stellarc'],['gorilla x','gorilla'],['zpluse','zpluse'],['cruiser','cruiser'],['10 ml','e10'],['50 ml','e50'],['aerox','aerox']];
+const VIT = [['lion king','lion'],['shishago','shishago'],['falcon gem','falcon'],['falcon x','falconx'],['falcon nexus','nexus'],['jpuff','jpuff'],['alien x','alien'],['hypermax','hypermax'],['luxora','luxora'],['stellarc','stellarc'],['gorilla x','gorilla'],['zpluse','zpluse'],['cruiser','cruiser'],['10 ml','e10'],['50 ml','e50'],['aerox','aerox']];
 let vOn = false;
 function vitrine(){
   const L = VIT.map(v => ({f: v[1], g: D.gammes.find(g => norm(g.nom).includes(v[0]))})).filter(x => x.g), N = L.length;
