@@ -1,0 +1,21 @@
+{
+  "name": "LRSK – Catalogue grossiste",
+  "short_name": "LRSK",
+  "description": "Stock du jour LRSK pour les professionnels. Export uniquement.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#011D3C",
+  "theme_color": "#011D3C",
+  "lang": "fr",
+  "dir": "ltr",
+  "icons": [
+    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Ma carte client", "short_name": "Ma carte", "url": "/carte.html", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]}
+  ]
+}
