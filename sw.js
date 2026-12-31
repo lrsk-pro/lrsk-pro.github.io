@@ -1,7 +1,8 @@
-/* LRSK : application installable. Le stock reste chiffré dans le cache, le code d'accès est toujours demandé. */
+/* LRSK : application installable. Réseau d'abord pour tout (pages, données, images) ; le cache ne sert qu'en secours hors ligne.
+   Le nom du cache change à chaque mise en ligne : l'appli installée suit le site sans réinstallation. Le code d'accès est toujours demandé. */
 try { importScripts('/config.js'); } catch(e) {}
 const CFG = self.LRSK_CFG || {};
-const V = 'lrsk-app-v2', ETAT = 'lrsk-etat';
+const V = 'lrsk-app-20261231-092428', ETAT = 'lrsk-etat';
 const CORE = ['/', '/manifest.webmanifest', '/config.js', '/app.js', '/qr.js', '/espace.js', '/fonts/poppins-400.woff2', '/fonts/poppins-500.woff2', '/fonts/poppins-600.woff2', '/fonts/poppins-700.woff2', '/carte.html', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(new Request(u, {cache: 'reload'})).catch(() => null)))).then(() => self.skipWaiting()));
@@ -15,13 +16,9 @@ self.addEventListener('fetch', e => {
   if(r.method !== 'GET') return;
   const u = new URL(r.url);
   if(u.origin !== self.location.origin) return;
-  if(u.pathname.startsWith('/img/') || u.pathname.startsWith('/icons/') || u.pathname.startsWith('/fonts/')){
-    e.respondWith(caches.open(V).then(c => c.match(r.url).then(hit => hit || fetch(r).then(res => { if(res.ok) c.put(r.url, res.clone()); return res; }))));
-    return;
-  }
   const k = keyOf(u);
   e.respondWith(caches.open(V).then(async c => {
-    const net = fetch(r).then(res => { if(res.ok) c.put(k, res.clone()); return res; });
+    const net = fetch(u.href, {cache: 'no-cache', credentials: 'same-origin'}).then(res => { if(res.ok) c.put(k, res.clone()); return res; });
     net.catch(() => {});
     const late = new Promise(ok => setTimeout(ok, 4000, null));
     try {
