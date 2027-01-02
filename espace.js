@@ -109,7 +109,7 @@ bCmd.addEventListener('click', function(){
   }).catch(function(){ $('cmdErr').textContent = 'Envoi impossible pour le moment. Réessayez, ou envoyez votre commande sur WhatsApp.'; })
     .then(function(){ bCmd.disabled = false; bCmd.textContent = 'Envoyer ma commande'; });
 });
-$('cmdFin').addEventListener('click', function(){ $('sheet').classList.remove('on'); $('cmdOk').hidden = true; $('cmdForm').hidden = false; });
+$('cmdFin').addEventListener('click', function(){ L.fermerPanier(); $('cmdOk').hidden = true; $('cmdForm').hidden = false; });
 
 /* ---------- stock : retirer les commandes validées ---------- */
 function reserve(){

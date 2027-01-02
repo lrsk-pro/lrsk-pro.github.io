@@ -2,7 +2,7 @@
    Le nom du cache change à chaque mise en ligne : l'appli installée suit le site sans réinstallation. Le code d'accès est toujours demandé. */
 try { importScripts('/config.js'); } catch(e) {}
 const CFG = self.LRSK_CFG || {};
-const V = 'lrsk-app-20270102-083546', ETAT = 'lrsk-etat';
+const V = 'lrsk-app-20270102-191500', ETAT = 'lrsk-etat';
 const CORE = ['/', '/manifest.webmanifest', '/config.js', '/app.js', '/qr.js', '/espace.js', '/pro.js', '/pro.json', '/fonts/poppins-400.woff2', '/fonts/poppins-500.woff2', '/fonts/poppins-600.woff2', '/fonts/poppins-700.woff2', '/carte.html', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(new Request(u, {cache: 'reload'})).catch(() => null)))).then(() => self.skipWaiting()));
