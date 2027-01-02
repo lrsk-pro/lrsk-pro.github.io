@@ -27,6 +27,7 @@
 <script defer src="https://lrsk-pro.github.io/app.js"></script>
 <script defer src="https://lrsk-pro.github.io/qr.js"></script>
 <script defer src="https://lrsk-pro.github.io/espace.js"></script>
+<script defer src="https://lrsk-pro.github.io/pro.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -246,6 +247,26 @@ body{min-height:100vh;min-height:100dvh}
 #cmdOk{text-align:center;padding:10px 0}#cmdOk .ok-i{width:56px;height:56px;border-radius:50%;background:#E3F6EA;color:#12612F;font-size:30px;display:grid;place-items:center;margin:0 auto 10px}
 #cmdOk p{margin:8px 0 0;color:var(--mute);font-size:15px}#cmdOk b.r{color:var(--gold-t)}
 @media(max-width:600px){.esp{margin-left:auto}.top .t{flex:0 1 auto}}
+/* catalogue pro */
+#pro[hidden]{display:none}
+#pro{scroll-margin-top:130px}
+.pro{display:grid;gap:16px}
+.pro-c{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.pro-p{background:radial-gradient(circle at 50% 42%,#ffffff 0,#E6EDF6 78%);display:grid;place-items:center;padding:18px;min-height:260px}
+.pro-p img{max-width:100%;max-height:300px;width:auto;height:auto;filter:drop-shadow(0 14px 18px rgba(1,29,60,.22))}
+.pro-b{padding:18px 20px 20px;min-width:0}
+.pro-b .mk{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-t)}
+.pro-b h3{margin:2px 0 8px;font-size:22px;line-height:1.2;color:var(--ink)}
+.pro-x{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--hero);color:#fff;border-radius:6px;padding:4px 9px}
+.pro-f{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14.5px;color:var(--ink)}
+.pro-f li{display:grid;grid-template-columns:136px minmax(0,1fr);gap:10px;align-items:baseline}
+.pro-f b{font-weight:600;color:var(--mute)}
+.pro-g{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--mute)}
+.pro-s{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+.pro-s li{font-size:13px;background:var(--ivory);border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--ink)}
+.pro-w{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:14px;padding:0 20px;border-radius:12px;background:#1FA855;color:#fff;font:700 15px Poppins,sans-serif;text-decoration:none}
+.pro-n{margin:12px 0 0;font-size:12.5px;color:var(--mute)}
+@media(max-width:700px){.pro-c{grid-template-columns:1fr}.pro-p{min-height:0;padding:16px}.pro-p img{max-height:230px}.pro-b{padding:16px}.pro-b h3{font-size:20px}.pro-f li{grid-template-columns:128px minmax(0,1fr)}.pro-w{width:100%}}
 </style>
 </head>
 <body>
@@ -284,6 +305,10 @@ body{min-height:100vh;min-height:100dvh}
   <nav class="chips toc" id="toc" aria-label="Aller à une gamme"></nav>
 </div></div>
 <main id="main" hidden>
+  <section id="pro" hidden aria-labelledby="proT">
+    <h2 id="proT">Catalogue pro <small>3 gammes · export uniquement</small></h2>
+    <div class="pro" id="proL"></div>
+  </section>
   <section id="newSec" hidden>
     <h2>Nouveautés <small>les dernières gammes arrivées</small></h2>
     <div class="news" id="news"></div>
@@ -587,7 +612,7 @@ function reserve(r){
   render(); updCart(); if($('sheet').classList.contains('on')) updSheet();
 }
 window.LRSK = {
-  ouvert: () => OPEN, ouvrir: c => unlock(c), fermer: () => lock(''), pret: () => READY, date: () => ENC && ENC.date, jeton: () => TOK,
+  ouvert: () => OPEN, wa: () => WA, ouvrir: c => unlock(c), fermer: () => lock(''), pret: () => READY, date: () => ENC && ENC.date, jeton: () => TOK,
   maj: () => { updSheet(); saveState(); }, reserve,
   commande: () => { if(!REF) REF = newRef(); return {ref: REF, texte: message(), total: totTxt(), stock: (ENC && ENC.date) || '', lignes: Object.entries(CART).filter(e => e[1] > 0).map(([k, n]) => ({k, n}))}; },
   vider: () => { for(const k of Object.keys(CART)) delete CART[k]; REF = ''; render(); $('cart').classList.remove('on'); document.body.classList.remove('hascart'); try { localStorage.removeItem('lrsk-devis'); } catch(e) {} }
